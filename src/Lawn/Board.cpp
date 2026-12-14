@@ -1364,10 +1364,7 @@ void Board::SpawnIZombieEndlessCustomHorde()
 		ZombieType::ZOMBIE_DANCER,
 		ZombieType::ZOMBIE_BACKUP_DANCER,
 		ZombieType::ZOMBIE_DUCKY_TUBE,
-		ZombieType::ZOMBIE_SNORKEL,
 		ZombieType::ZOMBIE_ZAMBONI,
-		ZombieType::ZOMBIE_BOBSLED,
-		ZombieType::ZOMBIE_DOLPHIN_RIDER,
 		ZombieType::ZOMBIE_JACK_IN_THE_BOX,
 		ZombieType::ZOMBIE_BALLOON,
 		ZombieType::ZOMBIE_DIGGER,
@@ -1386,6 +1383,11 @@ void Board::SpawnIZombieEndlessCustomHorde()
 		ZombieType::ZOMBIE_TALLNUT_HEAD
 	};
 
+	for (ZombieType aType : kAllowedZombies)
+	{
+		Zombie::PreloadZombieResources(aType);
+	}
+
 	for (int aRow = 0; aRow < 5; aRow++)
 	{
 		for (int i = 0; i < 99; i++)
@@ -1394,13 +1396,13 @@ void Board::SpawnIZombieEndlessCustomHorde()
 			Zombie* aZombie = AddZombieInRow(aRandType, aRow, 0);
 			if (aZombie)
 			{
-				// Растягиваем зомби по горизонтали, чтобы они не слиплись в одну точку
 				aZombie->mPosX += i * 25.0f;
 				aZombie->mX = static_cast<int>(aZombie->mPosX);
 			}
 		}
 	}
 }
+
 
 
 void Board::InitLevel()
@@ -1795,13 +1797,16 @@ void Board::UpdateLevelEndSequence()
 			}
 						else if (LawnApp::IsEndlessIZombie(mApp->mGameMode))
 			{
+				RemoveAllZombies();
+				ProcessDeleteQueue();
 				mChallenge->PuzzleNextStageClear();
 				mChallenge->IZombieInitLevel();
 				SpawnIZombieEndlessCustomHorde();
-			
+			}
+
 
 				
-			}
+			
 			else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
 			{
 				ClearAdvice(AdviceType::ADVICE_NONE);
@@ -8626,6 +8631,7 @@ bool Board::CanTakeSunMoney(int theAmount)
 {
 	return theAmount <= mSunMoney + CountSunBeingCollected();
 }
+
 
 void Board::ProcessDeleteQueue()
 {
