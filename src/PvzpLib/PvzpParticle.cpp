@@ -1238,11 +1238,11 @@ PvzpParticleHolder::~PvzpParticleHolder()
 
 void PvzpParticleHolder::InitializeHolder()
 {
-	mParticleSystems.DataArrayInitialize(1024U, "particle systems");
-	mEmitters.DataArrayInitialize(1024U, "emitters");
-	mParticles.DataArrayInitialize(1024U, "particles");
-	mParticleListNodeAllocator.Initialize(1024, sizeof(PvzpListNode<ParticleID>));
-	mEmitterListNodeAllocator.Initialize(1024, sizeof(PvzpListNode<ParticleEmitterID>));
+	mParticleSystems.DataArrayInitialize(8192U, "particle systems");
+	mEmitters.DataArrayInitialize(8192U, "emitters");
+	mParticles.DataArrayInitialize(8192U, "particles");
+	mParticleListNodeAllocator.Initialize(8192U, sizeof(PvzpListNode<ParticleID>));
+	mEmitterListNodeAllocator.Initialize(8192U, sizeof(PvzpListNode<ParticleEmitterID>));
 }
 
 void PvzpParticleHolder::DisposeHolder()
