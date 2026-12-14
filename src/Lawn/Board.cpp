@@ -93,7 +93,7 @@ Board::Board(LawnApp* theApp)
 	mApp = theApp;
 	mApp->mBoard = this;
 
-	mZombies.DataArrayInitialize(1024U, "zombies");
+	mZombies.DataArrayInitialize(4096U, "zombies");
 	mPlants.DataArrayInitialize(1024U, "plants");
 	mProjectiles.DataArrayInitialize(1024U, "projectiles");
 	mCoins.DataArrayInitialize(1024U, "coins");
@@ -1347,6 +1347,61 @@ void Board::GetZenButtonRect(GameObjectType theObjectType, Rect& theRect)
 	}
 	//return theRect;
 }
+void Board::SpawnIZombieEndlessCustomHorde()
+{
+	if (mApp->mGameMode != GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_ENDLESS)
+		return;
+
+	static constexpr ZombieType kAllowedZombies[] = {
+		ZombieType::ZOMBIE_NORMAL,
+		ZombieType::ZOMBIE_FLAG,
+		ZombieType::ZOMBIE_TRAFFIC_CONE,
+		ZombieType::ZOMBIE_POLEVAULTER,
+		ZombieType::ZOMBIE_PAIL,
+		ZombieType::ZOMBIE_NEWSPAPER,
+		ZombieType::ZOMBIE_DOOR,
+		ZombieType::ZOMBIE_FOOTBALL,
+		ZombieType::ZOMBIE_DANCER,
+		ZombieType::ZOMBIE_BACKUP_DANCER,
+		ZombieType::ZOMBIE_DUCKY_TUBE,
+		ZombieType::ZOMBIE_SNORKEL,
+		ZombieType::ZOMBIE_ZAMBONI,
+		ZombieType::ZOMBIE_BOBSLED,
+		ZombieType::ZOMBIE_DOLPHIN_RIDER,
+		ZombieType::ZOMBIE_JACK_IN_THE_BOX,
+		ZombieType::ZOMBIE_BALLOON,
+		ZombieType::ZOMBIE_DIGGER,
+		ZombieType::ZOMBIE_POGO,
+		ZombieType::ZOMBIE_YETI,
+		ZombieType::ZOMBIE_BUNGEE,
+		ZombieType::ZOMBIE_LADDER,
+		ZombieType::ZOMBIE_CATAPULT,
+		ZombieType::ZOMBIE_GARGANTUAR,
+		ZombieType::ZOMBIE_IMP,
+		ZombieType::ZOMBIE_PEA_HEAD,
+		ZombieType::ZOMBIE_WALLNUT_HEAD,
+		ZombieType::ZOMBIE_JALAPENO_HEAD,
+		ZombieType::ZOMBIE_GATLING_HEAD,
+		ZombieType::ZOMBIE_SQUASH_HEAD,
+		ZombieType::ZOMBIE_TALLNUT_HEAD
+	};
+
+	for (int aRow = 0; aRow < 5; aRow++)
+	{
+		for (int i = 0; i < 99; i++)
+		{
+			ZombieType aRandType = PvzpPickFromArray(kAllowedZombies, std::size(kAllowedZombies));
+			Zombie* aZombie = AddZombieInRow(aRandType, aRow, 0);
+			if (aZombie)
+			{
+				// Растягиваем зомби по горизонтали, чтобы они не слиплись в одну точку
+				aZombie->mPosX += i * 25.0f;
+				aZombie->mX = static_cast<int>(aZombie->mPosX);
+			}
+		}
+	}
+}
+
 
 void Board::InitLevel()
 {
@@ -1549,7 +1604,9 @@ void Board::InitLevel()
 		mFogBlownCountDown = 200;
 		mFogOffset = 1065 - LeftFogColumn() * 80;
 	}
-	mChallenge->InitLevel();
+		mChallenge->InitLevel();
+	SpawnIZombieEndlessCustomHorde();
+
 }
 
 Reanimation* Board::CreateRakeReanim(float theRakeX, float theRakeY, int theRenderOrder)
@@ -1736,10 +1793,14 @@ void Board::UpdateLevelEndSequence()
 					mChallenge->ScaryPotterPopulate();
 				}
 			}
-			else if (LawnApp::IsEndlessIZombie(mApp->mGameMode))
+						else if (LawnApp::IsEndlessIZombie(mApp->mGameMode))
 			{
 				mChallenge->PuzzleNextStageClear();
 				mChallenge->IZombieInitLevel();
+				SpawnIZombieEndlessCustomHorde();
+			
+
+				
 			}
 			else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
 			{
