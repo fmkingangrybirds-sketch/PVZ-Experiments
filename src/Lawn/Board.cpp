@@ -1795,14 +1795,16 @@ void Board::UpdateLevelEndSequence()
 					mChallenge->ScaryPotterPopulate();
 				}
 			}
-						else if (LawnApp::IsEndlessIZombie(mApp->mGameMode))
-			{
-				RemoveAllZombies();
-				ProcessDeleteQueue();
-				mChallenge->PuzzleNextStageClear();
-				mChallenge->IZombieInitLevel();
-				SpawnIZombieEndlessCustomHorde();
-			}
+									else if (LawnApp::IsEndlessIZombie(mApp->mGameMode))
+{
+	mChallenge->PuzzleNextStageClear();
+	RemoveAllZombies();
+	ProcessDeleteQueue();
+	mApp->mEffectSystem->ProcessDeleteQueue();
+	mChallenge->IZombieInitLevel();
+	SpawnIZombieEndlessCustomHorde();
+}
+
 
 
 				
